@@ -327,16 +327,36 @@
   .toggle-btn:hover { background: var(--copper-soft); }
 
   /* Command Cheatsheet */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .filter-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .filter-btn:hover { color: var(--text); border-color: var(--copper); }
+  .filter-btn.active { background: var(--copper-soft); color: var(--copper); border-color: var(--copper); }
+
   .cmd-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
   }
   .cmd-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px 20px;
+    padding: 20px 22px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -345,25 +365,70 @@
   .cmd-top {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
   }
-  .cmd-title { font-weight: 700; font-size: 15px; }
+  .cmd-title { font-weight: 700; font-size: 15px; margin-top: 6px; }
+  .cmd-why {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+  .cmd-why strong { color: var(--text); }
+  .cmd-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--copper);
+    margin-bottom: 6px;
+    display: block;
+  }
   .copy-btn {
     background: var(--copper-soft);
     color: var(--copper);
     border: 1px solid rgba(216,155,106,0.4);
     border-radius: 7px;
-    padding: 5px 11px;
+    padding: 6px 12px;
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
     transition: all 0.15s ease;
   }
   .copy-btn:hover { background: var(--copper); color: #0a0e14; }
   .copy-btn.copied { background: var(--green); color: #0a0e14; border-color: var(--green); }
-  .cmd-desc { font-size: 13px; color: var(--muted); }
+  .example-toggle {
+    align-self: flex-start;
+    background: transparent;
+    color: var(--blue);
+    border: 1px solid rgba(96,165,250,0.35);
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .example-toggle:hover { background: var(--blue-soft); }
+  .example-box {
+    display: none;
+    background: #0b121c;
+    border: 1px solid rgba(96,165,250,0.3);
+    border-left: 3px solid var(--blue);
+    border-radius: 9px;
+    padding: 13px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cfe0f5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .example-box.open { display: block; }
 
   footer {
     margin-top: 56px;
@@ -525,7 +590,7 @@
 
     <div class="demo-controls">
       <div style="font-size:13px;color:var(--muted);">
-        Current disk state: <strong style="color:var(--green);">Stage 01 PASS · Stage 02 PASS (HTTP 200 Live) · Stage 03 UNLOCKED</strong>
+        Current disk state: <strong style="color:var(--green);">Stage 01 PASS · Stage 02 PASS (HTTP 200) · Stage 03 PASS (Approved) · Stage 04 UNLOCKED</strong>
       </div>
       <button class="toggle-btn" id="simToggle">Simulate Stage 02 Fail (See How ICM Stops Stage 03)</button>
     </div>
@@ -537,8 +602,15 @@
   <!-- SECTION 4: SEAT 0 CHEATSHEET -->
   <section id="cheatsheet">
     <div class="sec-head">
-      <h2>4. Seat 0 Command Cheatsheet (1-Click Copy)</h2>
-      <p>Drop these straight into Antigravity (or Terminal) to run your ICM workspace every day without thinking.</p>
+      <h2>4. Seat 0 Reusable Prompt &amp; Command Library (12 Templates)</h2>
+      <p>Every card has a <strong>copy-paste template with <code>[BRACKETS]</code></strong> you can fill in for any client or business, why we use it, and a <strong>toggleable real filled-in example</strong>.</p>
+    </div>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-filter="all">All (12)</button>
+      <button class="filter-btn" data-filter="daily">Daily Ops</button>
+      <button class="filter-btn" data-filter="stages">Client Stages (01–04)</button>
+      <button class="filter-btn" data-filter="maintenance">Factory &amp; Audits</button>
     </div>
 
     <div class="cmd-grid" id="cmdGrid"></div>
@@ -685,25 +757,26 @@ Hours: Mon–Fri 7am–5pm (Emergency services available)
     {
       num: "STAGE 03",
       name: "03_outreach-and-launch",
-      statusText: simPassed ? "UNLOCKED · READY" : "BLOCKED BY STAGE 02",
-      badgeClass: simPassed ? "badge-blue" : "badge-copper",
+      statusText: simPassed ? "PASS · APPROVED" : "BLOCKED BY STAGE 02",
+      badgeClass: simPassed ? "badge-green" : "badge-copper",
       summary: simPassed
-        ? "Stage 02 passed! Now the agent drafts Cold Call Academy openers, personalized DMs/emails, and ad hooks into output/launch-kit.md—still stopping for Jason's approval before any live send."
+        ? "Stage 03 launch kit (Cold Call Academy opener, objection counters, email, SMS, DM, and 3 ad hooks) is drafted and approved by Seat 0 on 2026-12-06 — zero unapproved sends."
         : "Locked on purpose. Stage 03's contract reads Stage 02's check.md first—if it doesn't start with 'pass', the agent halts immediately so you never drive traffic to a dead form.",
       inputs: "Working: ../01_intake/output/intake-brief.md, ../02_funnel-and-ghl/output/build-log.md · Reference: _shared/voice.md",
       check: "Jason reviews and explicitly approves output/launch-kit.md before any live outreach or ad spend starts.",
-      previewTitle: "03_outreach-and-launch/CONTEXT.md (Rule 1)",
-      preview: `1. If ../02_funnel-and-ghl/output/check.md does not start with 'pass',
-   stop and report the blocker.
-2. Draft Cold Call Academy opener/objection notes, personalized outreach,
-   and ad hooks in GNC voice.
-3. Save to output/launch-kit.md. Never send live outbound automatically.`
+      previewTitle: "03_outreach-and-launch/output/check.md",
+      preview: simPassed
+        ? `pass: Launch kit approved by Jason Tierney (Seat 0) on 2026-12-06.
+Ready for live outreach execution; Stage 04 scorecard unlocked for
+tracking real responses and appointments.`
+        : `BLOCKED: ../02_funnel-and-ghl/output/check.md does not start with 'pass'.
+Fix Stage 02 first before drafting or launching outreach.`
     },
     {
       num: "STAGE 04",
       name: "04_delivery-and-scorecard",
-      statusText: "WAITING ON LAUNCH",
-      badgeClass: "badge-copper",
+      statusText: simPassed ? "UNLOCKED · READY" : "LOCKED",
+      badgeClass: simPassed ? "badge-blue" : "badge-copper",
       summary: "Weekly Operation First 20 executive scoreboard—measures real business outcomes (leads, appointments, closed jobs, ROI), never agent activity.",
       inputs: "Working: ../02_funnel-and-ghl/output/build-log.md + live GoHighLevel numbers · Reference: _shared/thesis.md",
       check: "Every number backed by live GHL records (never report targets as actuals).",
@@ -763,58 +836,166 @@ renderStages();
 
 const COMMANDS = [
   {
-    title: "1. Start Any GNC Chat Cold",
-    desc: "Paste this at the start of any new Antigravity, Claude Code, or Codex session inside ~/Projects/getnewcustomers.com.",
-    cmd: "Read AGENTS.md and CONTEXT.md first. Tell me where we stand and load only the room needed for my next ask."
+    cat: "daily",
+    badge: "Daily Ops",
+    title: "1. Start Any Chat Cold (Load the Map Only)",
+    why: "Forces the agent to read only L0 + L1 (~44 lines) instead of guessing or slurping the whole folder, keeping your desk clean and under 8,000 tokens.",
+    cmd: `Read AGENTS.md and CONTEXT.md in ~/Projects/getnewcustomers.com first. Tell me our current active clients from clients/_index.md, then wait for my next move—do not load other folders yet.`,
+    example: `Read AGENTS.md and CONTEXT.md in ~/Projects/getnewcustomers.com first. Tell me our current active clients from clients/_index.md, then wait for my next move—do not load other folders yet.`
   },
   {
+    cat: "daily",
+    badge: "New Client",
     title: "2. Stamp a Brand-New Client Business",
-    desc: "Copies your blank 4-stage template and rebuilds clients/_index.md automatically.",
-    cmd: "cd ~/Projects/getnewcustomers.com && cp -R _templates/client-record clients/new-client-slug && python3 -I _tools/index.py clients"
+    why: "ICM Rule #10: Instantiate by copying, never from a blank page. Stamps a uniform 4-stage client room and automatically updates clients/_index.md.",
+    cmd: `Stamp a brand-new client record in ~/Projects/getnewcustomers.com/clients/[CLIENT-SLUG] from _templates/client-record/. Fill its CONTEXT.md frontmatter for [COMPANY NAME] ([TRADE], [CITY / SERVICE AREA], status: intake), then run _tools/index.py clients and _tools/links.py.`,
+    example: `Stamp a brand-new client record in ~/Projects/getnewcustomers.com/clients/harrisburg-comfort-hvac from _templates/client-record/. Fill its CONTEXT.md frontmatter for Harrisburg Comfort HVAC (hvac, Harrisburg & Mechanicsburg PA, status: intake), then run _tools/index.py clients and _tools/links.py.`
   },
   {
-    title: "3. Run a Single ICM Stage Cleanly",
-    desc: "Forces the agent to obey the stage contract, token budget, and Check gate.",
-    cmd: "Open clients/mike-leonard-plumbing/02_funnel-and-ghl/CONTEXT.md. Load ONLY its listed inputs, execute the process, and update build-log.md + check.md."
+    cat: "stages",
+    badge: "Stage 01",
+    title: "3. Run Stage 01 — Client Intake Brief",
+    why: "Captures real business facts (phone, hours, services, offer, missing assets) into one clean file so no later stage ever hallucinates or guesses.",
+    cmd: `Open clients/[CLIENT-SLUG]/01_intake/CONTEXT.md and load ONLY its listed inputs. Using these real notes: [PASTE WEBSITE URL, PHONE, SERVICES, OR CALL NOTES], write output/intake-brief.md and stop at the Check gate for my approval.`,
+    example: `Open clients/harrisburg-comfort-hvac/01_intake/CONTEXT.md and load ONLY its listed inputs. Using these real notes: harrisburgcomfort.com, (717) 555-0148, AC repair + furnace installs + ductless mini-splits in Harrisburg & Mechanicsburg, write output/intake-brief.md and stop at the Check gate for my approval.`
   },
   {
-    title: "4. Run Jake Van Clief's Walk Test",
-    desc: "Verifies every link and stage input path resolves across the entire workspace (0 broken).",
-    cmd: "cd ~/Projects/getnewcustomers.com && python3 -I _tools/index.py clients && python3 -I _tools/links.py"
+    cat: "stages",
+    badge: "Stage 02",
+    title: "4. Run Stage 02 — Funnel, Demo & GHL Build",
+    why: "Builds or maps the client's landing page + GoHighLevel form/workflow and forces an honest pass/fail check.md so you never send traffic to a broken form.",
+    cmd: `Open clients/[CLIENT-SLUG]/02_funnel-and-ghl/CONTEXT.md. Load ONLY its listed inputs. Wire or deploy [CONCEPT DEMO URL OR GHL FORM / WORKFLOW DETAILS], verify HTTP 200 and live CRM arrival, then write output/build-log.md and an honest pass/fail in output/check.md.`,
+    example: `Open clients/harrisburg-comfort-hvac/02_funnel-and-ghl/CONTEXT.md. Load ONLY its listed inputs. Wire or deploy the concept preview to GitHub Pages and map GHL plumbing/HVAC intake form in MBgkWzpwTDaUB854rUTM, verify HTTP 200 and live CRM arrival, then write output/build-log.md and an honest pass/fail in output/check.md.`
   },
   {
-    title: "5. Weekly Sunday 4R Audit",
-    desc: "Keeps your ICM OS from ever rotting (Read, Run, Reality, Report).",
-    cmd: "Run a Sunday 4R Audit on ~/Projects/getnewcustomers.com: verify AGENTS.md is under 60 lines, run _tools/links.py and _tools/index.py clients, check every client's status against reality, and give me a 5-bullet report + Monday's #1 move."
+    cat: "stages",
+    badge: "Check Gate",
+    title: "5. Flip a Stage Check Gate (Approve & Unlock Next Stage)",
+    why: "Records your Seat 0 approval on disk in check.md, updates the client's status line, and unlocks the next numbered stage cleanly.",
+    cmd: `I approve Stage [01 / 02 / 03] for clients/[CLIENT-SLUG]/. Record 'pass: Approved by Jason Tierney (Seat 0)' in its output/check.md, update the client's CONTEXT.md status to [building / launching / live], rebuild clients/_index.md, and verify _tools/links.py.`,
+    example: `I approve Stage 03 for clients/harrisburg-comfort-hvac/. Record 'pass: Approved by Jason Tierney (Seat 0)' in its output/check.md, update the client's CONTEXT.md status to live, rebuild clients/_index.md, and verify _tools/links.py.`
+  },
+  {
+    cat: "stages",
+    badge: "Stage 03",
+    title: "6. Run Stage 03 — Cold Call Academy & Outreach Kit",
+    why: "Generates Cold Call Academy openers, objection counters, email, SMS, and DM drafts in GNC voice—strictly draft-only until you give the thumbs-up.",
+    cmd: `Open clients/[CLIENT-SLUG]/03_outreach-and-launch/CONTEXT.md. First verify Stage 02 output/check.md starts with 'pass'. Draft a Cold Call Academy phone script, top 3 [TRADE] objections, personalized email, SMS, and DM using [LIVE DEMO URL OR OFFER] into output/launch-kit.md. Draft only—do not send.`,
+    example: `Open clients/harrisburg-comfort-hvac/03_outreach-and-launch/CONTEXT.md. First verify Stage 02 output/check.md starts with 'pass'. Draft a Cold Call Academy phone script, top 3 HVAC objections, personalized email, SMS, and DM using https://amulektwo.github.io/gnc-harrisburg-comfort-demo/ into output/launch-kit.md. Draft only—do not send.`
+  },
+  {
+    cat: "stages",
+    badge: "Stage 04",
+    title: "7. Run Stage 04 — Weekly Client Outcome Scorecard",
+    why: "Enforces Operation First 20 Law #5: measure real business outcomes (leads, booked calls, revenue), never agent activity or vanity metrics.",
+    cmd: `Open clients/[CLIENT-SLUG]/04_delivery-and-scorecard/CONTEXT.md. Log this week's REAL numbers for [COMPANY NAME]: [PROSPECTS REACHED], [REPLIES], [APPOINTMENTS BOOKED], [JOBS CLOSED], [REVENUE]. Append to output/scorecard.md and give me the #1 bottleneck to fix next week.`,
+    example: `Open clients/harrisburg-comfort-hvac/04_delivery-and-scorecard/CONTEXT.md. Log this week's REAL numbers for Harrisburg Comfort HVAC: 45 reached, 6 positive replies, 3 appointments booked, 1 closed ($1,000/mo). Append to output/scorecard.md and give me the #1 bottleneck to fix next week.`
+  },
+  {
+    cat: "daily",
+    badge: "Daily Ops",
+    title: "8. Voice-Dump Note Capture (Keep the Desk Clean)",
+    why: "Turns messy iPad voice dictation into a structured, filed note inside the right client room without cluttering AGENTS.md or losing ideas.",
+    cmd: `Take this raw voice note and file it cleanly under clients/[CLIENT-SLUG]/01_intake/ (or _shared/ if it's company-wide): "[PASTE RAW VOICE DICTATION HERE]". Summarize into clean bullets and flag the single next action.`,
+    example: `Take this raw voice note and file it cleanly under clients/mike-leonard-plumbing/01_intake/: "Just talked to Mike's office manager Sarah, best time to reach Mike is Tuesday 7:15 AM before trucks roll out, he wants more water heater replacements not tiny drain snakes." Summarize into clean bullets and flag the single next action.`
+  },
+  {
+    cat: "maintenance",
+    badge: "Factory (L3)",
+    title: "9. Update Core Offer, Pricing, or Voice (1 Fact = 1 Home)",
+    why: "Updates a company-wide rule in ONE single file (_shared/) so every future client and stage inherits the change instantly—zero copy-paste drift.",
+    cmd: `Update ~/Projects/getnewcustomers.com/_shared/[thesis.md OR voice.md] with this new canonical rule: [DESCRIBE NEW OFFER, PRICE, OR VOICE RULE]. Do not duplicate it anywhere else; verify _tools/links.py still passes.`,
+    example: `Update ~/Projects/getnewcustomers.com/_shared/thesis.md with this new canonical rule: Add a $1,500/mo Growth Tier that includes Meta Ads management + AI missed-call text-back alongside the $1,000/mo Core Tier. Do not duplicate it anywhere else; verify _tools/links.py still passes.`
+  },
+  {
+    cat: "maintenance",
+    badge: "Lifecycle",
+    title: "10. Archive a Finished or Paused Client Safely",
+    why: "Moves inactive work off the active shelf into _archive/ (never silently deletes) and rebuilds clients/_index.md so your active board stays razor-clean.",
+    cmd: `Move clients/[CLIENT-SLUG] to _archive/[CLIENT-SLUG] (reason: [PAUSED / COMPLETED / LOST]), update its status to archived, rebuild clients/_index.md with _tools/index.py, and run _tools/links.py to confirm 0 broken links.`,
+    example: `Move clients/old-demo-shop to _archive/old-demo-shop (reason: owner retired, no longer pursuing), update its status to archived, rebuild clients/_index.md with _tools/index.py, and run _tools/links.py to confirm 0 broken links.`
+  },
+  {
+    cat: "maintenance",
+    badge: "Walk Test",
+    title: "11. Run Jake Van Clief's Walk Test (Zero Broken Links)",
+    why: "Proves every relative link, stage input path, and generated index resolves cleanly on disk—takes 2 seconds and catches structural rot immediately.",
+    cmd: `cd ~/Projects/getnewcustomers.com && python3 -I _tools/index.py clients && python3 -I _tools/links.py`,
+    example: `cd ~/Projects/getnewcustomers.com && python3 -I _tools/index.py clients && python3 -I _tools/links.py`
+  },
+  {
+    cat: "maintenance",
+    badge: "Weekly Oil Change",
+    title: "12. Run the Sunday 4R Audit (Read · Run · Reality · Report)",
+    why: "Your 5-minute weekly oil change so your ICM OS never goes stale: checks line budgets, runs validators, compares disk vs reality, and picks Monday's #1 move.",
+    cmd: `Run a Sunday 4R Audit on ~/Projects/getnewcustomers.com: (1) READ AGENTS.md & CONTEXT.md to confirm AGENTS.md is under 60 lines; (2) RUN _tools/index.py clients and _tools/links.py; (3) REALITY-check every client status against live GHL progress and flag stale rooms; (4) REPORT in 5 tight bullets + Monday morning's #1 Operation First 20 move.`,
+    example: `Run a Sunday 4R Audit on ~/Projects/getnewcustomers.com: (1) READ AGENTS.md & CONTEXT.md to confirm AGENTS.md is under 60 lines; (2) RUN _tools/index.py clients and _tools/links.py; (3) REALITY-check every client status against live GHL progress and flag stale rooms; (4) REPORT in 5 tight bullets + Monday morning's #1 Operation First 20 move.`
   }
 ];
 
-document.getElementById('cmdGrid').innerHTML = COMMANDS.map((c, i) => `
-  <div class="cmd-card">
-    <div>
-      <div class="cmd-top">
-        <div class="cmd-title">${c.title}</div>
-        <button class="copy-btn" data-copy="${i}">Copy</button>
-      </div>
-      <div class="cmd-desc" style="margin-top:6px;">${c.desc}</div>
-    </div>
-    <div class="code-block" style="margin-top:0;">${c.cmd}</div>
-  </div>
-`).join('');
+let currentFilter = 'all';
 
-document.querySelectorAll('.copy-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const idx = Number(btn.dataset.copy);
-    navigator.clipboard.writeText(COMMANDS[idx].cmd).then(() => {
-      btn.textContent = "Copied ✓";
-      btn.classList.add('copied');
-      setTimeout(() => {
-        btn.textContent = "Copy";
-        btn.classList.remove('copied');
-      }, 1600);
+function renderCommands() {
+  const list = currentFilter === 'all' ? COMMANDS : COMMANDS.filter(c => c.cat === currentFilter);
+  document.getElementById('cmdGrid').innerHTML = list.map((c) => {
+    const idx = COMMANDS.indexOf(c);
+    return `
+      <div class="cmd-card">
+        <div>
+          <div class="cmd-top">
+            <div>
+              <span class="badge badge-copper">${c.badge}</span>
+              <div class="cmd-title">${c.title}</div>
+            </div>
+            <button class="copy-btn" data-copy="${idx}">Copy Template</button>
+          </div>
+          <p class="cmd-why"><strong>Why we use it:</strong> ${c.why}</p>
+        </div>
+        <div>
+          <span class="cmd-label">Fill-in-the-blank template ([BRACKETS])</span>
+          <div class="code-block" style="margin-top:0;">${c.cmd}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="example-toggle" data-ex="${idx}">See Filled Example ▾</button>
+          <div class="example-box" id="ex-${idx}">${c.example}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.copy);
+      navigator.clipboard.writeText(COMMANDS[idx].cmd).then(() => {
+        btn.textContent = "Copied ✓";
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = "Copy Template";
+          btn.classList.remove('copied');
+        }, 1600);
+      });
     });
   });
+
+  document.querySelectorAll('.example-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.ex;
+      const box = document.getElementById('ex-' + idx);
+      const isOpen = box.classList.toggle('open');
+      btn.textContent = isOpen ? "Hide Filled Example ▴" : "See Filled Example ▾";
+    });
+  });
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderCommands();
+  });
 });
+
+renderCommands();
 </script>
 </body>
 </html>
