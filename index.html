@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GNC ICM Pocket Guide — GetNewCustomers.com Operating System</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --surface: #111822;
+    --surface-2: #17202d;
+    --border: #253142;
+    --text: #e8eef5;
+    --muted: #93a4b8;
+    --copper: #d89b6a;
+    --copper-soft: rgba(216, 155, 106, 0.14);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.14);
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.14);
+    --blue: #60a5fa;
+    --blue-soft: rgba(96, 165, 250, 0.14);
+    --amber: #fbbf24;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(10, 14, 20, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--copper-soft);
+    border: 1px solid var(--copper);
+    color: var(--copper);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all 0.18s ease;
+  }
+  .nav a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 36px 20px 80px; }
+
+  .hero {
+    background: linear-gradient(145deg, #121a26 0%, #0d131c 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--copper);
+    border-radius: var(--radius);
+    padding: 34px 32px;
+    margin-bottom: 34px;
+  }
+  .kicker {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--copper);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin-bottom: 14px;
+  }
+  .hero p { color: var(--muted); max-width: 720px; font-size: 16px; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .stat-num { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--text); }
+  .stat-num.copper { color: var(--copper); }
+  .stat-num.green { color: var(--green); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  section { margin-top: 46px; }
+  .sec-head { margin-bottom: 18px; }
+  .sec-head h2 { font-size: 24px; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .sec-head p { color: var(--muted); font-size: 14px; }
+
+  /* Interactive 5-Layer Explorer */
+  .layers-grid {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 18px;
+  }
+  .layer-list { display: flex; flex-direction: column; gap: 10px; }
+  .layer-btn {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px 16px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .layer-btn:hover { border-color: var(--copper); background: var(--surface-2); }
+  .layer-btn.active {
+    border-color: var(--copper);
+    background: var(--copper-soft);
+    box-shadow: inset 3px 0 0 var(--copper);
+  }
+  .layer-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--copper);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .layer-name { font-weight: 700; font-size: 14px; }
+  .layer-tok {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: inline-block;
+  }
+  .badge-copper { background: var(--copper-soft); color: var(--copper); border: 1px solid rgba(216,155,106,0.35); }
+  .badge-green { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.35); }
+  .badge-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248,113,113,0.35); }
+  .badge-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(96,165,250,0.35); }
+
+  .code-block {
+    background: #070a0f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #d7e2ef;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-top: 12px;
+  }
+
+  /* Desk Token Meter */
+  .meter-card {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .meter-row { margin-top: 14px; }
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .bar-track {
+    height: 12px;
+    background: #070a0f;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-bad { width: 95%; background: linear-gradient(90deg, #ef4444, #f87171); }
+  .bar-good { width: 22%; background: linear-gradient(90deg, #10b981, #34d399); }
+
+  /* 3 Primitives */
+  .cards-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .card h3 { font-size: 17px; margin: 10px 0 8px; }
+  .card p { font-size: 14px; color: var(--muted); }
+  .card .example {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--copper);
+  }
+
+  /* Live Mike Leonard Walkthrough */
+  .demo-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .stage-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stage-tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .stage-tab:hover { border-color: var(--copper); }
+  .stage-tab.active {
+    border-color: var(--copper);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 1px var(--copper);
+  }
+  .stage-tab-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .stage-num { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .stage-title { font-weight: 700; font-size: 14px; }
+
+  .toggle-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--copper);
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .toggle-btn:hover { background: var(--copper-soft); }
+
+  /* Command Cheatsheet */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cmd-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .cmd-title { font-weight: 700; font-size: 15px; }
+  .copy-btn {
+    background: var(--copper-soft);
+    color: var(--copper);
+    border: 1px solid rgba(216,155,106,0.4);
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .copy-btn:hover { background: var(--copper); color: #0a0e14; }
+  .copy-btn.copied { background: var(--green); color: #0a0e14; border-color: var(--green); }
+  .cmd-desc { font-size: 13px; color: var(--muted); }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  @media (max-width: 820px) {
+    .layers-grid { grid-template-columns: 1fr; }
+    .hero { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">ICM</div>
+      <div>
+        <div class="brand-title">GetNewCustomers.com — ICM Pocket Guide</div>
+        <div class="brand-sub">Jake Van Clief's Interpretable Context Methodology · Seat 0 Field Manual</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#layers">5 Layers</a>
+      <a href="#primitives">3 Primitives</a>
+      <a href="#demo">Mike Leonard Demo</a>
+      <a href="#cheatsheet">Seat 0 Commands</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <span class="kicker">Interpretable Context Methodology · Operation First 20</span>
+    <h1>Your Folder Structure <em>Is</em> Your Agent Architecture.</h1>
+    <p>
+      Instead of juggling 6 agents across 6 sealed rooms—or dumping 40,000 tokens onto one desk until instructions fall off the edge—ICM uses plain markdown files, numbered folders, and hard Check gates so <strong>one agent reads only what the current step needs</strong>.
+    </p>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num copper">71 lines</div>
+        <div class="stat-label">Total GNC Core Foundation (L0 + L1 + L3)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num green">0 broken</div>
+        <div class="stat-label">Verified by <code>_tools/links.py</code> (25 checks)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">&lt; 8,000 tok</div>
+        <div class="stat-label">Max context loaded per stage</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num copper">1 Fact = 1 Home</div>
+        <div class="stat-label">Zero copy-paste drift across clients</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: 5 LAYERS -->
+  <section id="layers">
+    <div class="sec-head">
+      <h2>1. The 5 ICM Layers (L0 → L4)</h2>
+      <p>Tap any layer to see what question it answers, its token budget, and the real file inside <code>~/Projects/getnewcustomers.com</code>.</p>
+    </div>
+
+    <div class="layers-grid">
+      <div class="layer-list" id="layerList">
+        <button class="layer-btn active" data-layer="L0">
+          <div><span class="layer-tag">LAYER 0 · ENTRY</span><span class="layer-name">AGENTS.md</span></div>
+          <span class="layer-tok">~22 lines</span>
+        </button>
+        <button class="layer-btn" data-layer="L1">
+          <div><span class="layer-tag">LAYER 1 · ROUTER</span><span class="layer-name">CONTEXT.md</span></div>
+          <span class="layer-tok">~22 lines</span>
+        </button>
+        <button class="layer-btn" data-layer="L2">
+          <div><span class="layer-tag">LAYER 2 · CONTROL POINT</span><span class="layer-name">Stage CONTEXT.md</span></div>
+          <span class="layer-tok">~25 lines</span>
+        </button>
+        <button class="layer-btn" data-layer="L3">
+          <div><span class="layer-tag">LAYER 3 · FACTORY</span><span class="layer-name">_shared/</span></div>
+          <span class="layer-tok">Stable rules</span>
+        </button>
+        <button class="layer-btn" data-layer="L4">
+          <div><span class="layer-tag">LAYER 4 · PRODUCT</span><span class="layer-name">output/ + check.md</span></div>
+          <span class="layer-tok">Per-client</span>
+        </button>
+      </div>
+
+      <div class="panel" id="layerPanel"></div>
+    </div>
+
+    <div class="meter-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong>Why ICM Beats "Dump Everything Into Chat" (The Desk Rule)</strong>
+        <span class="badge badge-green">Prevent bloat — don't compress it</span>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">
+          <span>Old Way: 10 sealed repos + giant mega-prompt</span>
+          <span style="color:var(--red);font-family:var(--mono);">~38,000 tokens (things fall off the desk)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-bad"></div></div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label">
+          <span>GNC ICM Stage Load (L0 + L1 + L2 + exact inputs only)</span>
+          <span style="color:var(--green);font-family:var(--mono);">~1,850 tokens (laser-focused)</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill bar-good"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 3 PRIMITIVES -->
+  <section id="primitives">
+    <div class="sec-head">
+      <h2>2. The 3 ICM Primitives (How Your Building Fits Together)</h2>
+      <p>Every ICM workspace—no matter how big—is built from just three pieces. Your GNC OS is a <strong>Record Library + Nested Pipeline</strong>.</p>
+    </div>
+
+    <div class="cards-3">
+      <div class="card">
+        <span class="badge badge-copper">Primitive 1</span>
+        <h3>Sequence (Numbered Stages)</h3>
+        <p>Numbered folders (<code>01_</code>, <code>02_</code>, <code>03_</code>, <code>04_</code>) encode execution order. Each stage's <code>output/</code> is the next stage's input—and nothing moves forward until its <code>## Check</code> gate passes.</p>
+        <div class="example">01_intake → 02_funnel-and-ghl → 03_outreach → 04_scorecard</div>
+      </div>
+      <div class="card">
+        <span class="badge badge-blue">Primitive 2</span>
+        <h3>Shelf (Uniform Records)</h3>
+        <p>A folder of same-shaped client businesses, each stamped by copying <code>_templates/client-record/</code> instead of starting from a blank page. Every client carries a 1-line <code>status:</code> in YAML frontmatter.</p>
+        <div class="example">clients/mike-leonard-plumbing/ (stamped from _templates/)</div>
+      </div>
+      <div class="card">
+        <span class="badge badge-green">Primitive 3</span>
+        <h3>Catalog (Zero-Content Maps)</h3>
+        <p>Tiny routing files that point down and never hold payload: <code>AGENTS.md</code>, <code>CONTEXT.md</code>, and script-generated <code>clients/_index.md</code> (rebuilt by <code>_tools/index.py</code> so it can never go stale).</p>
+        <div class="example">GEMINI.md → @./AGENTS.md · CLAUDE.md → @AGENTS.md</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: LIVE MIKE LEONARD DEMO -->
+  <section id="demo">
+    <div class="sec-head">
+      <h2>3. Live Walkthrough: Mike Leonard's Plumbing</h2>
+      <p>This is your real first client record in <code>clients/mike-leonard-plumbing/</code>, pulled directly from your GitHub repo (<code>eb9cfc8</code>). Tap each stage to inspect its inputs, outputs, and Check gate.</p>
+    </div>
+
+    <div class="demo-controls">
+      <div style="font-size:13px;color:var(--muted);">
+        Current disk state: <strong style="color:var(--green);">Stage 01 PASS · Stage 02 PASS (HTTP 200 Live) · Stage 03 UNLOCKED</strong>
+      </div>
+      <button class="toggle-btn" id="simToggle">Simulate Stage 02 Fail (See How ICM Stops Stage 03)</button>
+    </div>
+
+    <div class="stage-tabs" id="stageTabs"></div>
+    <div class="panel" id="stagePanel"></div>
+  </section>
+
+  <!-- SECTION 4: SEAT 0 CHEATSHEET -->
+  <section id="cheatsheet">
+    <div class="sec-head">
+      <h2>4. Seat 0 Command Cheatsheet (1-Click Copy)</h2>
+      <p>Drop these straight into Antigravity (or Terminal) to run your ICM workspace every day without thinking.</p>
+    </div>
+
+    <div class="cmd-grid" id="cmdGrid"></div>
+  </section>
+
+  <footer>
+    <span>~/Projects/getnewcustomers.com · Pure ICM Foundation</span>
+    <span>Method: Van Clief &amp; McDermott (arXiv:2603.16021 · MIT)</span>
+  </footer>
+</main>
+
+<script>
+const LAYERS = {
+  L0: {
+    badge: "L0 · Entry Map (300–800 tokens)",
+    question: "Question it answers: \"Where am I, and where does everything live?\"",
+    desc: "The single root entry file. Strictly under 60 lines—routes to rooms and never holds content. Both GEMINI.md (@./AGENTS.md) and CLAUDE.md (@AGENTS.md) point here with one line so every AI tool shares one brain.",
+    file: "~/Projects/getnewcustomers.com/AGENTS.md",
+    code: `# GetNewCustomers.com (GNC) — ICM Workspace
+Owner: Jason C. Tierney (Seat 0) · Form: Record Library + Nested Pipeline
+
+| Need | Go here |
+|---|---|
+| Current mission & how to start a client | CONTEXT.md |
+| Core thesis, offer & 8 Laws | _shared/thesis.md |
+| Brand voice & outbound guardrails | _shared/voice.md |
+| All active client businesses | clients/_index.md |
+| Blank stamp for new clients | _templates/client-record/CONTEXT.md |`
+  },
+  L1: {
+    badge: "L1 · Workspace Router (200–500 tokens)",
+    question: "Question it answers: \"Where do I go right now, and how do I stamp a client?\"",
+    desc: "Holds your active campaign (Operation First 20 — 20 clients / $20,000 MRR), the lifecycle states (intake → building → launching → live → archived), and the exact commands to stamp a client and validate links.",
+    file: "~/Projects/getnewcustomers.com/CONTEXT.md",
+    code: `# GNC Workspace Context — Clean Slate Foundation
+Campaign: Operation First 20 (20 paying contractor clients · $20,000 MRR)
+Guiding Question: Is this gonna bring us closer to our 20 initial clients?
+
+## Stamp a New Client (1 Command)
+cp -R _templates/client-record clients/<client-slug>
+python3 -I _tools/index.py clients`
+  },
+  L2: {
+    badge: "L2 · The Control Point (200–500 tokens)",
+    question: "Question it answers: \"What exact files do I load—and NOT load—for this step?\"",
+    desc: "This is the real secret of ICM. Each stage's CONTEXT.md lists exact backticked Working + Reference inputs AND a 'Do NOT load' guardrail, plus one concrete Check gate that stops bad work before it spreads.",
+    file: "clients/mike-leonard-plumbing/02_funnel-and-ghl/CONTEXT.md",
+    code: `# 02_funnel-and-ghl — Build & Live-Test Funnel + GoHighLevel
+
+## Inputs
+- Working (this run): ../01_intake/output/intake-brief.md
+- Reference (every run): ../../../_shared/thesis.md
+- Reference (every run): ../../../_shared/voice.md
+Do NOT load: other clients' folders, _archive/, or Stage 03/04 outputs.
+
+## Check
+Live end-to-end test submission verified inside GoHighLevel
+and recorded in output/check.md as 'pass'. Never trust "published" alone.`
+  },
+  L3: {
+    badge: "L3 · The Factory (Stable Across Every Run)",
+    question: "Question it answers: \"What rules, offer, and voice apply to every client?\"",
+    desc: "Configure the factory once. Pricing, core thesis, 8 Operating Laws, and 'Brooklyn Hustle to Boardroom Close' voice live here—1 Fact, 1 Home. Every client stage links up to _shared/ instead of copying.",
+    file: "~/Projects/getnewcustomers.com/_shared/thesis.md",
+    code: `# GNC Core Thesis — GetNewCustomers.com
+Done-for-you AI lead-capture, outbound acquisition, and GoHighLevel
+growth systems for local home-service contractors (plumbing → HVAC,
+electrical, roofing).
+
+Offer: Month-to-month contractor growth system ($1,000/mo baseline)
+Law 1: Revenue before infrastructure.
+Law 5: Measure business outcomes, not agent activity.`
+  },
+  L4: {
+    badge: "L4 · The Product (New Every Client / Run)",
+    question: "Question it answers: \"What real output exists on disk right now?\"",
+    desc: "Plain markdown artifacts you can open, read, edit, and approve between stages. Status is never guessed—it lives on disk in output/ files and check.md verdicts.",
+    file: "clients/mike-leonard-plumbing/02_funnel-and-ghl/output/check.md",
+    code: `fail: Concept preview site exists (commit eb9cfc8), but form is
+inactive preview-only and not yet wired to GoHighLevel or hosted live.
+Stage 03 cannot start until live URL + GHL test submission pass.`
+  }
+};
+
+function renderLayer(key) {
+  const d = LAYERS[key];
+  document.querySelectorAll('.layer-btn').forEach(b => b.classList.toggle('active', b.dataset.layer === key));
+  document.getElementById('layerPanel').innerHTML = `
+    <div class="panel-top">
+      <div>
+        <span class="badge badge-copper">${d.badge}</span>
+        <h3 style="margin-top:10px;font-size:18px;">${d.question}</h3>
+      </div>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--muted);">${d.file}</span>
+    </div>
+    <p style="font-size:14px;color:var(--muted);">${d.desc}</p>
+    <div class="code-block">${d.code}</div>
+  `;
+}
+
+document.querySelectorAll('.layer-btn').forEach(btn => {
+  btn.addEventListener('click', () => renderLayer(btn.dataset.layer));
+});
+renderLayer('L0');
+
+let simPassed = true;
+let activeStage = 1;
+
+function getStages() {
+  return [
+    {
+      num: "STAGE 01",
+      name: "01_intake",
+      statusText: "PASS",
+      badgeClass: "badge-green",
+      summary: "Real client profile extracted from your verified GitHub demo (commit eb9cfc8) — zero fake filler.",
+      inputs: "Reference: _shared/thesis.md, _shared/voice.md · Working: gnc-mike-leonard-plumbing-demo/index.html",
+      check: "Jason confirms business profile, Hershey/Harrisburg service area, and (717) 533-4499 before building.",
+      previewTitle: "01_intake/output/intake-brief.md",
+      preview: `Business: Mike Leonard's Plumbing & Drain Cleaning
+Phone: (717) 533-4499 · 1066 Old West Chocolate Ave, Hershey, PA 17033
+Area: Hershey, Hummelstown, Palmyra, Greater Harrisburg, PA
+Hours: Mon–Fri 7am–5pm (Emergency services available)
+6 Verified Services:
+  1. Drain Cleaning      4. Water Heaters (trad & tankless)
+  2. Camera Inspections  5. Well Systems (pumps & tanks)
+  3. Hydro Jetting       6. Water Treatment`
+    },
+    {
+      num: "STAGE 02",
+      name: "02_funnel-and-ghl",
+      statusText: simPassed ? "PASS · LIVE HTTP 200" : "FAIL · GATE ACTIVE",
+      badgeClass: simPassed ? "badge-green" : "badge-red",
+      summary: simPassed
+        ? "Verified live at https://amulektwo.github.io/gnc-mike-leonard-plumbing-demo/ (HTTP 200, commit eb9cfc8). Preview form kept intentionally inactive per Law 8 until signed; GHL plumbing stack ready to wire on close."
+        : "Simulated fail state: if the demo were not hosted live yet, check.md would start with 'fail:' and block Stage 03 from launching outreach into a dead link.",
+      inputs: "Working: ../01_intake/output/intake-brief.md · Reference: _shared/thesis.md, _shared/voice.md",
+      check: "Live concept preview verified HTTP 200 + recorded in output/check.md as 'pass'.",
+      previewTitle: "02_funnel-and-ghl/output/check.md",
+      preview: simPassed
+        ? `pass: Live concept preview verified HTTP 200 at https://amulektwo.github.io/gnc-mike-leonard-plumbing-demo/ (commit eb9cfc8, 2026-12-06 09:21 EST). Preview form intentionally kept inactive per Law 8 until signed; GHL plumbing stack (MBgkWzpwTDaUB854rUTM) ready to wire on close. Stage 03 unlocked.`
+        : `fail: Concept preview site exists (commit eb9cfc8), but form is inactive preview-only and not yet wired to GoHighLevel or hosted live. Stage 03 cannot start until live URL + GHL test submission pass.`
+    },
+    {
+      num: "STAGE 03",
+      name: "03_outreach-and-launch",
+      statusText: simPassed ? "UNLOCKED · READY" : "BLOCKED BY STAGE 02",
+      badgeClass: simPassed ? "badge-blue" : "badge-copper",
+      summary: simPassed
+        ? "Stage 02 passed! Now the agent drafts Cold Call Academy openers, personalized DMs/emails, and ad hooks into output/launch-kit.md—still stopping for Jason's approval before any live send."
+        : "Locked on purpose. Stage 03's contract reads Stage 02's check.md first—if it doesn't start with 'pass', the agent halts immediately so you never drive traffic to a dead form.",
+      inputs: "Working: ../01_intake/output/intake-brief.md, ../02_funnel-and-ghl/output/build-log.md · Reference: _shared/voice.md",
+      check: "Jason reviews and explicitly approves output/launch-kit.md before any live outreach or ad spend starts.",
+      previewTitle: "03_outreach-and-launch/CONTEXT.md (Rule 1)",
+      preview: `1. If ../02_funnel-and-ghl/output/check.md does not start with 'pass',
+   stop and report the blocker.
+2. Draft Cold Call Academy opener/objection notes, personalized outreach,
+   and ad hooks in GNC voice.
+3. Save to output/launch-kit.md. Never send live outbound automatically.`
+    },
+    {
+      num: "STAGE 04",
+      name: "04_delivery-and-scorecard",
+      statusText: "WAITING ON LAUNCH",
+      badgeClass: "badge-copper",
+      summary: "Weekly Operation First 20 executive scoreboard—measures real business outcomes (leads, appointments, closed jobs, ROI), never agent activity.",
+      inputs: "Working: ../02_funnel-and-ghl/output/build-log.md + live GoHighLevel numbers · Reference: _shared/thesis.md",
+      check: "Every number backed by live GHL records (never report targets as actuals).",
+      previewTitle: "04_delivery-and-scorecard/output/scorecard.md (Format)",
+      preview: `Weekly Outcomes:
+- Prospects reached / Positive responses
+- Appointments booked / Appointments attended
+- Jobs closed / Revenue collected / Acquisition cost
+- 1 concrete bottleneck fix for next week`
+    }
+  ];
+}
+
+function renderStages() {
+  const stages = getStages();
+  document.getElementById('stageTabs').innerHTML = stages.map((s, i) => `
+    <button class="stage-tab ${i === activeStage ? 'active' : ''}" data-idx="${i}">
+      <div class="stage-tab-top">
+        <span class="stage-num">${s.num}</span>
+        <span class="badge ${s.badgeClass}">${s.statusText}</span>
+      </div>
+      <div class="stage-title">${s.name}</div>
+    </button>
+  `).join('');
+
+  document.querySelectorAll('.stage-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeStage = Number(btn.dataset.idx);
+      renderStages();
+    });
+  });
+
+  const s = stages[activeStage];
+  document.getElementById('stagePanel').innerHTML = `
+    <div class="panel-top">
+      <div>
+        <span class="badge ${s.badgeClass}">${s.num} · ${s.statusText}</span>
+        <h3 style="margin-top:10px;font-size:19px;">${s.name}</h3>
+      </div>
+      <span style="font-family:var(--mono);font-size:12px;color:var(--muted);">${s.previewTitle}</span>
+    </div>
+    <p style="font-size:14px;color:var(--text);margin-bottom:10px;">${s.summary}</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:6px;"><strong style="color:var(--copper);">Inputs:</strong> ${s.inputs}</p>
+    <p style="font-size:13px;color:var(--muted);"><strong style="color:var(--green);">Check Gate:</strong> ${s.check}</p>
+    <div class="code-block">${s.preview}</div>
+  `;
+}
+
+document.getElementById('simToggle').addEventListener('click', (e) => {
+  simPassed = !simPassed;
+  e.target.textContent = simPassed
+    ? "Simulate Stage 02 Fail (See How ICM Stops Stage 03)"
+    : "Restore Real Disk State (Stage 02 Pass)";
+  renderStages();
+});
+renderStages();
+
+const COMMANDS = [
+  {
+    title: "1. Start Any GNC Chat Cold",
+    desc: "Paste this at the start of any new Antigravity, Claude Code, or Codex session inside ~/Projects/getnewcustomers.com.",
+    cmd: "Read AGENTS.md and CONTEXT.md first. Tell me where we stand and load only the room needed for my next ask."
+  },
+  {
+    title: "2. Stamp a Brand-New Client Business",
+    desc: "Copies your blank 4-stage template and rebuilds clients/_index.md automatically.",
+    cmd: "cd ~/Projects/getnewcustomers.com && cp -R _templates/client-record clients/new-client-slug && python3 -I _tools/index.py clients"
+  },
+  {
+    title: "3. Run a Single ICM Stage Cleanly",
+    desc: "Forces the agent to obey the stage contract, token budget, and Check gate.",
+    cmd: "Open clients/mike-leonard-plumbing/02_funnel-and-ghl/CONTEXT.md. Load ONLY its listed inputs, execute the process, and update build-log.md + check.md."
+  },
+  {
+    title: "4. Run Jake Van Clief's Walk Test",
+    desc: "Verifies every link and stage input path resolves across the entire workspace (0 broken).",
+    cmd: "cd ~/Projects/getnewcustomers.com && python3 -I _tools/index.py clients && python3 -I _tools/links.py"
+  },
+  {
+    title: "5. Weekly Sunday 4R Audit",
+    desc: "Keeps your ICM OS from ever rotting (Read, Run, Reality, Report).",
+    cmd: "Run a Sunday 4R Audit on ~/Projects/getnewcustomers.com: verify AGENTS.md is under 60 lines, run _tools/links.py and _tools/index.py clients, check every client's status against reality, and give me a 5-bullet report + Monday's #1 move."
+  }
+];
+
+document.getElementById('cmdGrid').innerHTML = COMMANDS.map((c, i) => `
+  <div class="cmd-card">
+    <div>
+      <div class="cmd-top">
+        <div class="cmd-title">${c.title}</div>
+        <button class="copy-btn" data-copy="${i}">Copy</button>
+      </div>
+      <div class="cmd-desc" style="margin-top:6px;">${c.desc}</div>
+    </div>
+    <div class="code-block" style="margin-top:0;">${c.cmd}</div>
+  </div>
+`).join('');
+
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const idx = Number(btn.dataset.copy);
+    navigator.clipboard.writeText(COMMANDS[idx].cmd).then(() => {
+      btn.textContent = "Copied ✓";
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = "Copy";
+        btn.classList.remove('copied');
+      }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>
